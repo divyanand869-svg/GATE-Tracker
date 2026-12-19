@@ -37,3 +37,106 @@ for(let i=1;i<=92;i+=7){let b=Math.min(92,i+6);h+=card('<details '+(i<=m&&m<=b?'
 function resources(){let list=links[subject],seen=new Set(),vids=lectures.flat().filter(([s,id])=>s===subject&&!seen.has(id)&&seen.add(id))
 return card(head('Resources','Anjali · AIR 13 · YouTube, revision and practice')+'<div class="flex wrap">'+Object.keys(links).map(k=>btn(nice(k),"subject='"+k+"';render()",k===subject?'dark':'')).join('')+'</div>')+card('<h2>'+nice(subject)+'</h2>'+(subject==='TOC'?'<p>Lectures 1–40 already watched</p>':'')+Object.entries(playlists).filter(([k])=>k===subject||subject==='Discrete'&&['Count','Group','Graph','Rec','Set'].includes(k)).map(([k,u])=>'<a target=_blank rel=noopener class=line href="'+u+'">'+k+' playlist</a>').join('')+'<details><summary>Scheduled lectures ('+vids.length+')</summary>'+vids.map(([s,id,t])=>'<a target=_blank rel=noopener class=line href="https://www.youtube.com/watch?v='+id+'">'+esc(t)+'</a>').join('')+'</details>'+list.map(([l,u],i)=>'<a class=line target=_blank rel=noopener href="'+esc(u)+'">'+esc(l)+' · '+(i+1)+'</a>').join(''))}
 
+function previewDay(n) {
+  const tasks = plan(n);
+
+  let html = `
+    <div style="padding:8px">
+      <div class="eyebrow">STUDY PLAN PREVIEW</div>
+      <h2>Day ${pad(n)}</h2>
+      <p class="muted">
+        ${clock(total(tasks))} • ${tasks.length} targets
+      </p>
+  `;
+
+  tasks.forEach((t, i) => {
+    html += `
+      <div style="
+        padding:16px 0;
+        border-bottom:1px solid #d8cdbb;
+      ">
+        <b>${i + 1}. ${esc(t.title)}</b>
+
+        <p style="line-height:1.6;margin:8px 0">
+          ${esc(t.sub).replaceAll('|','<br>')}
+        </p>
+
+        <strong>⏱ ${esc(t.time)}</strong>
+
+        ${t.url ? `
+          <a href="${esc(t.url)}"
+             target="_blank"
+             rel="noopener"
+             style="display:block;margin-top:10px;
+             color:#a75520">
+             ▶ Open Resource
+          </a>
+        ` : ''}
+      </div>
+    `;
+  });
+
+  let subjects = {};
+
+  for (let d = 1; d <= n; d++) {
+    plan(d).forEach(t => {
+      if (t.id.startsWith('v')) {
+        const s = t.title.split(' · ')[0];
+
+        if (!subjects[s]) subjects[s] = [];
+
+        subjects[s].push({
+          day: d,
+          title: t.title,
+          topic: t.sub.split('|')[0]
+        });
+      }
+    });
+  }
+
+  html += `
+    <h3 style="margin-top:28px">
+      Planned coverage by Day ${n}
+    </h3>
+    <p class="muted">
+      Scheduled lectures from Day 1 to Day ${n}
+    </p>
+  `;
+
+  Object.entries(subjects).forEach(([s, list]) => {
+    html += `
+      <details>
+        <summary>
+          ${esc(s)} — ${list.length} lectures
+        </summary>
+
+        ${list.map(l => `
+          <p>
+            <b>Day ${l.day} · ${esc(l.title)}</b>
+            <br>${esc(l.topic)}
+          </p>
+        `).join('')}
+      </details>
+    `;
+  });
+
+  html += `
+    <div class="row" style="margin-top:22px">
+      ${n > 1
+        ? btn('← Previous','previewDay('+(n-1)+')')
+        : ''}
+
+      ${n < 92
+        ? btn('Next →','previewDay('+(n+1)+')')
+        : ''}
+    </div>
+
+    <p class="muted">
+      Read-only preview • Progress remains unchanged
+    </p>
+    </div>
+  `;
+
+  openBox(html);
+  dialog.scrollTop = 0;
+}
