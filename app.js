@@ -5453,10 +5453,10 @@ function qTask(n,t,preview=false){
 }
 function qPanel(){
  const s=qNumbers(qCore),due=qAll.filter(qDue).length
- return card('<div class="eyebrow">GATE CSE</div><h2>PYQ notebook</h2><p>'+s.a+' of '+qCore.length+' attempted</p>'+bar(100*s.a/qCore.length)+'<div class="qactions">'+qBtn('All chapters',"qOpen('all')")+qBtn('Review · '+due,"qOpen('due')")+'</div><p class="qnote">Mark results here after solving. Ticking a task won’t change your PYQ count.</p>')
+ return card('<div class="eyebrow">GATE CSE</div><h2>PYQ notebook</h2><p>'+s.a+' of '+qCore.length+' attempted</p>'+bar(100*s.a/qCore.length)+'<div class="qactions">'+qBtn('All chapters',"qOpen('all')")+qBtn('Review · '+due,"qOpen('due')")+'</div><p class="qnote">This bar counts unique questions attempted, including wrong answers. Mark results here after solving on PracticePaper.</p>')
 }
 function qProgress(){
- return card('<h2>PYQ notebook</h2>'+qStats(qCore)+'<div class="qactions">'+qBtn('Browse chapters',"qOpen('all')",'qprimary')+qBtn('Previous days',"qOpen('missed')")+qBtn('Wrong answers',"qOpen('wrong')")+qBtn('Starred',"qOpen('flag')")+qBtn('Review due',"qOpen('due')")+'</div><p class="qnote">Study days and reserved papers only. Other exams and legacy topics have separate counts. Answers are recorded manually on this browser.</p>')
+ return card('<h2>Question practice</h2><p class=qnote>The bar shows how many different questions you have tried. Accuracy measures how many you got right. Record your result here after solving on PracticePaper.</p>'+qStats(qCore)+'<div class="qactions">'+qBtn('Browse chapters',"qOpen('all')",'qprimary')+qBtn('Previous days',"qOpen('missed')")+qBtn('Wrong answers',"qOpen('wrong')")+qBtn('Starred',"qOpen('flag')")+qBtn('Review due',"qOpen('due')")+'</div><p class="qnote">Open Previous days for missed questions. Review due brings back mistakes after 1, 7 and 30 study days.</p>')
 }
 let qMode='all',qFilter='any',qChapter=0,qScope='core',qPage=0,qSearch=''
 function qOpen(mode){
@@ -5556,7 +5556,7 @@ migrate();D=active()
 function render(){
 D=Math.min(D,active())
 $('header').innerHTML='<div class="flex brand"><span class=logo>'+ic(3)+'</span>Study Desk</div><nav>'+tabs.map((s,i)=>btn(s,'go('+i+')',tab===i?'active':'')).join('')+'</nav>'+btn('DP','go(2)','avatar','Progress and backup')
-$('main').innerHTML=(tab===2?qProgress():'')+[planner,road,progress,resources,semester][tab]()+'<footer class=muted>'+ (ok?'✓ Saved on this browser':'Storage unavailable · export a backup')+' &nbsp; · &nbsp; '+btn('Export backup','backup()','flat')+'</footer>'
+$('main').innerHTML=[planner,road,progress,resources,semester][tab]()+'<footer class=muted>'+ (ok?'✓ Saved on this browser':'Storage unavailable · export a backup')+' &nbsp; · &nbsp; '+btn('Export backup','backup()','flat')+'</footer>'
 }
 function planner(){
 let a=plan(D),c=count(D),p=Math.round(c/a.length*100),first=Math.min(236,Math.max(1,D-2)),max=active()
@@ -5564,13 +5564,13 @@ let hero=`<section class=hero><div class=eyebrow>GATE CSE 2028</div><h1>Day ${pa
 let tasks=row('<h2>Today’s targets</h2>',btn(ic(8),'more()','plus','Add target'))+a.map((t,i)=>{
 if(t.id==='p2_pyq')t.sub='Use the numbered set below. Fill spare slots with starred or incorrect questions. Keep 2017–26 papers for mocks. Log your result after solving.'
 let done=is(D,t),vid=t.id.startsWith('v'),[title,...other]=t.sub.split('|'),id=vid?t.id.slice(1):'',thumb=vid?`<a class=thumb href="${t.url}" target=_blank rel=noopener aria-label="Play ${esc(t.title)}"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" onerror="this.hidden=true"><span>▶</span></a>`:''
-let body='<b>'+esc(t.title)+'</b><span>'+esc(title)+'</span>'+(other.length?'<small>'+esc(other.join(' · '))+'</small>':'')
-return `<div class="task ${done?'done':''}">${btn(done?ic(5):'','toggle('+i+')','check '+(done?'checked':''),(done?'Undo ':'Complete ')+esc(t.title))}${thumb}<div class=grow>${t.url?`<a class=titlelink href="${esc(t.url)}" target=_blank rel=noopener>${body}</a>`:body}${!vid&&t.res&&!t.refs?btn(t.url?'Open set':t.res==='log'?'Log score':core.includes(t.res)?'Unit syllabus':'Resources','resource('+i+')','flat small'):''}${t.refs?refLinks(t):''}${qTask(D,t)}</div><strong>${esc(t.time)}</strong>${/^\d+x$/.test(t.id)?btn('×','removeTask('+i+')','compact','Delete task'):''}</div>`}).join('')
+let body=t.steps?lessonBody(t,D,false):'<b>'+esc(t.title)+'</b><span>'+esc(title)+'</span>'+(other.length?'<small>'+esc(other.join(' · '))+'</small>':'')
+return `<div class="task ${done?'done':''}">${btn(done?ic(5):'','toggle('+i+')','check '+(done?'checked':''),(done?'Undo ':'Complete ')+esc(t.title))}${thumb}<div class=grow>${t.url?`<a class=titlelink href="${esc(t.url)}" target=_blank rel=noopener>${body}</a>`:body}${!vid&&t.res&&!t.refs&&!t.steps?btn(t.url?'Open set':t.res==='log'?'Log score':core.includes(t.res)?'Full unit reference':'Resources','resource('+i+')','flat small'):''}${t.refs?refLinks(t):''}${qTask(D,t)}</div><strong>${esc(t.time)}</strong>${/^\d+x$/.test(t.id)?btn('×','removeTask('+i+')','compact','Delete task'):''}</div>`}).join('')
 let dial=`<h2>Daily progress</h2><div class=dial><div class=marks></div><i style="transform:rotate(${p*2.6-130}deg)"></i><div class=hub></div><div class=reading><b>${p}%</b><small>${c} of ${a.length} complete</small></div></div><div class=keys>${Array.from({length:5},(_,i)=>first+i).map(n=>`<button ${n>max?'title=Preview':''} onclick="browse(${n})" class="${n===D?'chosen':''}">${pad(n)}</button>`).join('')}</div>`+(D<max?btn('Continue to Day '+pad(D+1),'day('+(D+1)+')','dark space'):D===240?(p===100?'<p>240 study days complete</p>':'<p>Complete your final review</p>'):'<p class=lock>▣ &nbsp; Finish Day '+pad(D)+' to unlock Day '+pad(D+1)+'</p>')
 return hero+'<div class=columns><div>'+card(tasks)+'</div><aside>'+card(dial)+qPanel()+row(btn('Current day','day(active())','flat'),btn('Preview day','jump()','flat'))+'</aside></div>'}
-function toggle(i){let a=plan(D),t=a[i],k=D+t.id,prev=$('.dial i').style.transform;db.done[k]=!db.done[k];save();let needle=$('.dial i');if(needle&&!matchMedia('(prefers-reduced-motion: reduce)').matches)needle.animate([{transform:prev},{transform:needle.style.transform}],{duration:600,easing:'ease-out'})}
+function toggle(i){let a=plan(D),t=a[i],k=D+t.id,prev=$('.dial i').style.transform;db.done[k]=!db.done[k];if(t.steps)(db.steps??={})[k]=db.done[k]?7:0;save();let needle=$('.dial i');if(needle&&!matchMedia('(prefers-reduced-motion: reduce)').matches)needle.animate([{transform:prev},{transform:needle.style.transform}],{duration:600,easing:'ease-out'})}
 function removeTask(i){let t=plan(D)[i];db.extra[D]=db.extra[D].filter(x=>x!==t);delete db.done[D+t.id];save()}
-function resource(i){let t=plan(D)[i],r=t.res;if(t.url)return window.open(t.url,'_blank','noopener');if(core.includes(r))return openBox('<h3>'+names[core.indexOf(r)]+'</h3>'+units(r));if(r==='log')return go(2);subject=r;go(3)}
+function resource(i){let t=plan(D)[i],r=t.res;if(t.url)return window.open(t.url,'_blank','noopener');if(core.includes(r))return openBox('<h3>'+names[core.indexOf(r)]+'</h3>'+units(r));if(r==='log')return showSection(2);subject=r;go(3)}
 function units(k){return courses[k].map((t,i)=>'<details><summary>Unit '+(i+1)+'</summary><p>'+esc(t)+'</p></details>').join('')}
 function semester(){return examGuide()+sprint()+card(head('Semester IV','DAA, COA and DBMS use GATE lectures. Use the seven days before each exam for university-only material. Pause this planner during those breaks.')+core.map((k,i)=>'<details><summary>'+names[i]+' · '+(i>0&&i<4?'GATE':'Semester')+'</summary>'+units(k)+'</details>').join(''))+card('<h2>Exam reminders</h2><p>25–31 Jan · semester only. Minor starts 1 Feb. Aim to finish Day 32 first.</p><p>19–25 Apr · practicals and semester only. Major starts 26 Apr. Aim to finish Day 92 first.</p>'+events.map(([a,b,t])=>'<div class=line><b>'+fmt(a)+(a===b?'':' – '+fmt(b))+'</b>'+t+'</div>').join(''))}
 const videoLink=id=>'https://www.youtube.com/watch?v='+id
@@ -5581,23 +5581,22 @@ function picker(n){
 }
 function jump(){openBox('<h2>Jump to a study day</h2>'+picker(D))}
 function mapped(c){
- return '<p>'+external(c.pdf,'PYQs · '+c.ref)+'</p><details><summary>Lecture list · '+c.ids.length+'</summary>'+c.ids.map(id=>{
+ return practiceLinks(c)+'<details class="replay"><summary>Review only if stuck · '+c.ids.length+' videos</summary><p>These are the same lectures from your daily plan. Replay the part you missed. Ticked videos are already complete.</p>'+c.ids.map(id=>{
  let [d,[k,,t,s,g,j]]=calendar.get(id)
  return '<p>'+ (db.done[d+'v'+id]?'✓ ':'')+'D'+d+' · '+(g==='Supplement'?'Supplement':g+' #'+j)+' · '+external(videoLink(id),t)+'</p>'
  }).join('')+'</details>'
 }
-function coverage(n,edit=false){
- let completed=checks.filter(c=>db.topics[c.key]).length,scheduled=checks.filter(c=>c.due<=n).length
- let h=edit?head('Mastery · '+completed+' / '+checks.length,'Tick after a closed-book explanation and at least 4/5 fresh questions. Legacy topic ticks are separate because the checklist changed.')+bar(100*completed/checks.length):head('By Day '+n+' · '+scheduled+' / '+checks.length+' groups','Planned means all mapped videos are scheduled by this day. Mastery is marked separately in Progress. Open a subject to see what remains.')
- return card(h+Object.keys(matrix).map(k=>{
- let a=checks.filter(c=>c.k===k),videos=lectures.flat().filter(x=>x[0]===k),through=videos.filter(x=>calendar.get(x[1])[0]<=n)
- return '<details data-subject="'+k+'"><summary>'+nice(k)+' · '+a.filter(c=>edit?db.topics[c.key]:c.due<=n).length+'/'+a.length+(edit?' mastered':' planned')+'</summary><p>'+through.length+' / '+videos.length+' videos scheduled · '+through.filter(x=>db.done[calendar.get(x[1])[0]+'v'+x[1]]).length+' ticked</p>'+a.map(c=>'<div style="padding:10px 0;border-top:1px solid #dacbb7"><label>'+(edit?'<input type=checkbox '+(db.topics[c.key]?'checked':'')+' onchange="markTopic(this,\''+c.key+'\')"> ':c.due<=n?'Planned · ':'Later · ')+'<b>'+esc(c.title)+'</b></label><p class=muted>Through D'+c.due+' · '+esc(c.task)+'</p>'+mapped(c)+'</div>').join('')+'</details>'
+function coverage(n){
+ const due=checks.filter(c=>c.due<=n).length
+ return card(head('Coverage by Day '+n+' · '+due+' / '+checks.length,'These are planned lecture groups. Check your understanding separately in Progress → Mastery.')+Object.keys(matrix).map(k=>{
+  const a=checks.filter(c=>c.k===k)
+  return '<details><summary>'+nice(k)+' · '+a.filter(c=>c.due<=n).length+'/'+a.length+' planned</summary>'+a.map(c=>'<div class="byday"><b>'+esc(c.title)+'</b><div class=qnote>'+(c.due<=n?'Planned':'Later')+' · last lecture on Day '+c.due+'</div>'+mapped(c)+'</div>').join('')+'</details>'
  }).join(''))
 }
 function previewDay(n){
  if(!Number.isInteger(n)||n<1||n>240)return
  let ts=plan(n)
- openBox(picker(n)+'<h2>Day '+pad(n)+' · '+clock(total(ts))+'</h2><p>Read only · '+count(n)+' / '+ts.length+' ticked</p>'+row(n>1?btn('‹ Previous','previewDay('+(n-1)+')'):'',n<240?btn('Next ›','previewDay('+(n+1)+')'):'')+ts.map(t=>'<div style="padding:14px 0;border-bottom:1px solid #d6c5ad"><b>'+(is(n,t)?'✓ ':'')+esc(t.title)+'</b> · '+esc(t.time)+'<p>'+esc(t.id==='p2_pyq'?'Use the numbered set. Fill spare slots with retries.':t.sub).replaceAll('|','<br>')+'</p>'+(t.refs?refLinks(t):t.url?external(t.url,'Open resource'):'')+qTask(n,t,true)+'</div>').join('')+coverage(n))
+ openBox(picker(n)+'<h2>Day '+pad(n)+' · '+clock(total(ts))+'</h2><p>Read only · '+count(n)+' / '+ts.length+' ticked</p>'+row(n>1?btn('‹ Previous','previewDay('+(n-1)+')'):'',n<240?btn('Next ›','previewDay('+(n+1)+')'):'')+ts.map(t=>t.steps?lessonBody(t,n,true):'<div style="padding:14px 0;border-bottom:1px solid #d6c5ad"><b>'+(is(n,t)?'✓ ':'')+esc(t.title)+'</b> · '+esc(t.time)+'<p>'+esc(t.id==='p2_pyq'?'Use the numbered set. Fill spare slots with retries.':t.sub).replaceAll('|','<br>')+'</p>'+(t.refs?refLinks(t):t.url?external(t.url,'Open resource'):'')+qTask(n,t,true)+'</div>').join('')+coverage(n))
 }
 function road(){
  const m=active()
@@ -5613,7 +5612,7 @@ function road(){
 }
 function resources(){
  let list=links[subject],vids=lectures.flat().filter(a=>a[0]===subject),base='https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/'
- return card(head('Resources','Anjali AIR 13 · non-NPTEL sources. Supplements are separately labelled. Playlist # is the position at planning time. Follow the linked title.')+'<p>'+external(base+'CS_GATE2027_Syllabus.pdf','Official CS 2027')+' · '+external(base+'GA_GATE2027_Syllabus.pdf','Official GA 2027')+' · '+external('https://gate2027.iitm.ac.in/','Official papers via GATE')+'</p><div class="flex wrap">'+Object.keys(links).map(k=>btn(nice(k),"subject='"+k+"';render()",k===subject?'dark':'')).join('')+'</div>')+card('<h2>'+nice(subject)+'</h2>'+(subject==='TOC'?'<p>Lectures 1–40 previously watched. Review these for the FA check.</p>':'')+Object.entries(playlists).filter(([k])=>k.replace(/^r/,'')===subject||subject==='Discrete'&&['Rec','Graph','Group','Count','Set'].includes(k)||subject==='CD'&&k==='CD2').map(([k,u])=>'<p>'+external(u,k+' playlist')+'</p>').join('')+(vids.length?'<details><summary>Scheduled videos ('+vids.length+')</summary>'+vids.map(([,id,t,,g,j])=>'<p>Day '+calendar.get(id)[0]+' · '+(g==='Supplement'?g:g+' #'+j)+' · '+external(videoLink(id),t)+'</p>').join('')+'</details>':'')+list.map(([l,u],i)=>'<p>'+external(u,l+' · '+(i+1))+'</p>').join(''))
+ return card(head('Resources','Anjali AIR 13 · non-NPTEL sources. Supplements are separately labelled. Playlist # is the position at planning time. For PYQs, open the PracticePaper links below.')+'<p>'+external(base+'CS_GATE2027_Syllabus.pdf','Official CS 2027')+' · '+external(base+'GA_GATE2027_Syllabus.pdf','Official GA 2027')+' · '+external('https://practicepaper.in/gate-cse/topic-wise-practice-of-gate-cse-previous-year-papers','PracticePaper · All topics')+'</p><div class="flex wrap">'+Object.keys(links).map(k=>btn(nice(k),"subject='"+k+"';render()",k===subject?'dark':'')).join('')+'</div>')+card('<h2>'+nice(subject)+'</h2>'+(subject==='TOC'?'<p>Lectures 1–40 previously watched. Review these for the FA check.</p>':'')+Object.entries(playlists).filter(([k])=>k.replace(/^r/,'')===subject||subject==='Discrete'&&['Rec','Graph','Group','Count','Set'].includes(k)||subject==='CD'&&k==='CD2').map(([k,u])=>'<p>'+external(u,k+' playlist')+'</p>').join('')+(vids.length?'<details><summary>Scheduled videos ('+vids.length+')</summary>'+vids.map(([,id,t,,g,j])=>'<p>Day '+calendar.get(id)[0]+' · '+(g==='Supplement'?g:g+' #'+j)+' · '+external(videoLink(id),t)+'</p>').join('')+'</details>':'')+list.map(([l,u],i)=>'<p>'+external(u,l+' · '+(i+1))+'</p>').join(''))
 }
 function examGuide(){
  const m=active()
@@ -5624,7 +5623,7 @@ function examGuide(){
 }
 
 function refLinks(t){
- return '<div style="font-size:14px;line-height:1.8">'+t.refs.map(c=>external(c.pdf,nice(c.k)+' · '+c.ref)).join(' / ')+'</div>'
+ return '<div style="font-size:14px;line-height:1.8">PracticePaper · '+t.refs.map(c=>external(c.practiceUrl,nice(c.k)+' · '+c.ref)).join(' / ')+'</div>'
 }
 
 function sprint(){
